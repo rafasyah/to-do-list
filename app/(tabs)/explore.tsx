@@ -25,6 +25,45 @@ const TASKS_STORAGE_KEY = '@kinetic_flow_tasks';
 
 const Stack = createNativeStackNavigator();
 
+/* ================= TASK DETAILS SCREEN ================= */
+const TaskDetailsScreen = ({ navigation, route }: any) => {
+  const { task } = route.params as { task: Task };
+
+  return (
+    <SafeAreaView style={details.container}>
+      <StatusBar style="dark" />
+
+      <View style={details.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Text style={details.back}>← Back</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={details.content}>
+        <View style={details.statusBadge}>
+          <Text style={details.statusText}>
+            {task.completed ? '✓ Completed' : '○ In Progress'}
+          </Text>
+        </View>
+
+        <Text style={details.title}>{task.title}</Text>
+
+        <View style={details.metaRow}>
+          <Text style={details.label}>Due Date</Text>
+          <Text style={details.value}>{task.date || 'Not set'}</Text>
+        </View>
+
+        {task.category && (
+          <View style={details.metaRow}>
+            <Text style={details.label}>Category</Text>
+            <Text style={details.value}>{task.category}</Text>
+          </View>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+};
+
 /* ================= HOME SCREEN ================= */
 const HomeScreen = ({ navigation }: any) => {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -63,18 +102,24 @@ const HomeScreen = ({ navigation }: any) => {
 
       <ScrollView>
         {tasks.map(task => (
-          <TouchableOpacity
-            key={task.id}
-            style={styles.card}
-            onPress={() => toggleTask(task.id)}
-          >
-            {task.completed ? (
-              <CheckCircle2 color="#6366f1" />
-            ) : (
-              <Circle color="#cbd5e1" />
-            )}
-            <Text style={styles.cardTitle}>{task.title}</Text>
-          </TouchableOpacity>
+          <View key={task.id} style={styles.card}>
+            <TouchableOpacity
+              onPress={() => toggleTask(task.id)}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              {task.completed ? (
+                <CheckCircle2 color="#6366f1" />
+              ) : (
+                <Circle color="#cbd5e1" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ flex: 1 }}
+              onPress={() => navigation.navigate('TaskDetails', { task })}
+            >
+              <Text style={styles.cardTitle}>{task.title}</Text>
+            </TouchableOpacity>
+          </View>
         ))}
       </ScrollView>
     </SafeAreaView>
@@ -182,6 +227,7 @@ export default function App() {
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Completed" component={CompletedScreen} />
+            <Stack.Screen name="TaskDetails" component={TaskDetailsScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </NavigationIndependentTree>
@@ -264,4 +310,54 @@ const completed = StyleSheet.create({
 
   value: { color: '#fff', fontSize: 20, fontWeight: '700' },
   small: { color: '#e0e7ff', fontSize: 12 }
+});
+
+const details = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+    padding: 20
+  },
+  header: {
+    marginTop: 40,
+    marginBottom: 20
+  },
+  back: {
+    color: '#6366f1',
+    fontWeight: '600',
+    fontSize: 16
+  },
+  content: {
+    marginTop: 20
+  },
+  statusBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#e0e7ff',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginBottom: 20
+  },
+  statusText: {
+    color: '#6366f1',
+    fontWeight: '600',
+    fontSize: 14
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    marginBottom: 30
+  },
+  metaRow: {
+    marginBottom: 20
+  },
+  label: {
+    fontSize: 12,
+    color: '#94a3b8',
+    marginBottom: 4
+  },
+  value: {
+    fontSize: 16,
+    fontWeight: '500'
+  }
 });
